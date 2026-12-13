@@ -12364,6 +12364,9 @@
     },
     " aby dodać jedno."
   ],
+  "e3149348ae6d1a75": "Anuluj logowanie",
+  "b45e24bad24ffb38": ["Logowanie nie przepuściło T3 Code do ", ["host"], ". Spróbuj ponownie."],
+  "7c98b6c7c559c5d1": [["host"], " jest za stroną logowania. Zaloguj się, aby się połączyć."],
   "b745d481a18e6108": "Wyłączone",
   "c0c0088eed04bdaa": "Zachowuj żądania kontroli wersji na tym środowisku.",
   "66767f7dc1521327": "Czytaj PR-y",

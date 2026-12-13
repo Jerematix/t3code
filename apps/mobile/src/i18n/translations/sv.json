@@ -11290,6 +11290,13 @@
     },
     " för att lägga till en."
   ],
+  "e3149348ae6d1a75": "Avbryt inloggning",
+  "b45e24bad24ffb38": [
+    "Inloggningen släppte inte igenom T3 Code till ",
+    ["host"],
+    ". Försök igen."
+  ],
+  "7c98b6c7c559c5d1": [["host"], " ligger bakom en inloggningssida. Logga in för att ansluta."],
   "b745d481a18e6108": "Av",
   "c0c0088eed04bdaa": "Behåll versionshanteringsbegäranden i den här miljön.",
   "66767f7dc1521327": "Läs PR",

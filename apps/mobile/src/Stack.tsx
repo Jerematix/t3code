@@ -86,6 +86,7 @@ import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScree
 import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
 import { WelcomeRouteScreen } from "./features/connection/WelcomeRouteScreen";
 import { ConnectionsNewRouteScreen } from "./features/connection/ConnectionsNewRouteScreen";
+import { EnvironmentSignInRouteScreen } from "./features/connection/EnvironmentSignInRouteScreen";
 import { AddProjectDestinationRoute } from "./features/projects/AddProjectDestinationRoute";
 import {
   AddProjectLocalRoute,
@@ -921,6 +922,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
         route.params?.mode === "direct"
           ? sheetRoute({ detent: "full" })
           : sheetRoute({ detent: 0.55, maxDetent: 0.7 }),
+    }),
+    EnvironmentSignIn: createNativeStackScreen({
+      screen: EnvironmentSignInRouteScreen,
+      linking: "connections/sign-in",
+      options: sheetRoute({ detent: "full", header: "none" }),
     }),
     NotFound: createNativeStackScreen({
       screen: NotFoundScreen,

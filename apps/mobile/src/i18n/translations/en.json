@@ -11178,6 +11178,9 @@
     },
     " to add one."
   ],
+  "e3149348ae6d1a75": "Cancel sign-in",
+  "b45e24bad24ffb38": ["Signing in did not let T3 Code through to ", ["host"], ". Try again."],
+  "7c98b6c7c559c5d1": [["host"], " is behind a sign-in page. Sign in to connect."],
   "b745d481a18e6108": "Off",
   "c0c0088eed04bdaa": "Keep source control requests on this environment.",
   "66767f7dc1521327": "Read PRs",

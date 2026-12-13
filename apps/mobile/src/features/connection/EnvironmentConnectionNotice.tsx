@@ -141,7 +141,11 @@ export function EnvironmentConnectionNotice(props: {
 
         {props.connection.phase !== "offline" && props.connection.phase !== "unsupported" ? (
           <View className="mt-1">
-            <Button label={gt`Retry now`} tone="secondary" onPress={props.onRetry} />
+            {props.connection.signInUrl !== undefined ? (
+              <Button label={gt`Sign in again`} tone="primary" onPress={props.onRetry} />
+            ) : (
+              <Button label={gt`Retry now`} tone="secondary" onPress={props.onRetry} />
+            )}
           </View>
         ) : null}
       </View>
