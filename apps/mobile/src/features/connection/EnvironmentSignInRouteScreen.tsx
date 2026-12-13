@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
@@ -10,7 +10,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import { LoadingStrip } from "../../components/ui/LoadingStrip";
 import { SheetHeader } from "../../components/ui/SheetHeader";
-import { answersAsEnvironment, proxySignInOutcome, proxySignInStep } from "./proxySignIn";
+import { replayReturnLink, watchReturnLink } from "./proxySignIn";
 import { proxySignInRequestAtom, type ProxySignInRequest } from "./proxySignInRequest";
 
 export function EnvironmentSignInRouteScreen() {
@@ -32,38 +32,32 @@ type SignInStatus =
 function EnvironmentSignIn({ request }: { readonly request: ProxySignInRequest }) {
   const gt = useGT();
   const url = new URL(request.signInUrl);
-  const leftEnvironment = useRef(false);
-  // One automatic replay per sheet open or Retry: a proxy that keeps refusing would otherwise
-  // bounce through a still-signed-in identity provider forever.
-  const replayed = useRef(false);
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<SignInStatus>({ _tag: "signing-in" });
+  const [status, setStatus] = useState<SignInStatus>(
+    request.refusedStatus === undefined
+      ? { _tag: "signing-in" }
+      : { _tag: "refused", status: request.refusedStatus },
+  );
   const [loadProgress, setLoadProgress] = useState(0);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closing the sheet any way, including a swipe, answers the waiting request
   useEffect(() => () => request.finish(false), [request]);
 
-  // The page's cookies stay in the WebView's own store, which the app's requests and sockets do
-  // not read. Replaying the proxy's return link natively lets it set its cookie where they do.
   const finishSignIn = async (returnUrl: string) => {
     setStatus({ _tag: "checking" });
-    let replayStatus: number | null = null;
-    try {
-      replayStatus = (await fetch(returnUrl, { credentials: "include" })).status;
-    } catch {}
-    const outcome = proxySignInOutcome({
-      replayStatus,
-      answersAsEnvironment: await answersAsEnvironment(request.signInUrl),
-    });
+    const outcome = await replayReturnLink(request.signInUrl, returnUrl);
     if (outcome._tag === "signed-in") {
       request.finish(true);
       return;
     }
     setStatus(outcome);
   };
+  // A new watcher per Retry: each allows one replay.
+  const [onNavigation, setOnNavigation] = useState(() =>
+    watchReturnLink(url.origin, (returnUrl) => void finishSignIn(returnUrl)),
+  );
 
   const retry = () => {
-    leftEnvironment.current = false;
-    replayed.current = false;
+    setOnNavigation(() => watchReturnLink(url.origin, (returnUrl) => void finishSignIn(returnUrl)));
     setStatus({ _tag: "signing-in" });
     setAttempt((value) => value + 1);
   };
@@ -115,17 +109,7 @@ function EnvironmentSignIn({ request }: { readonly request: ProxySignInRequest }
             source={{ uri: request.signInUrl }}
             originWhitelist={["http://*", "https://*"]}
             setSupportMultipleWindows={false}
-            onShouldStartLoadWithRequest={(event) => {
-              if (event.isTopFrame === false) return true;
-              const step = proxySignInStep(url.origin, leftEnvironment.current, event.url);
-              if (step === "left") leftEnvironment.current = true;
-              if (step !== "returned") return true;
-              if (!replayed.current) {
-                replayed.current = true;
-                void finishSignIn(event.url);
-              }
-              return false;
-            }}
+            onShouldStartLoadWithRequest={onNavigation}
             onLoadProgress={(event) => setLoadProgress(event.nativeEvent.progress)}
             onLoadEnd={() => setLoadProgress(0)}
             style={{ flex: 1, backgroundColor: "transparent" }}
