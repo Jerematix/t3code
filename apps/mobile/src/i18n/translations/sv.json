@@ -11115,6 +11115,11 @@
     " för att lägga till en."
   ],
   "e3149348ae6d1a75": "Avbryt inloggning",
+  "73e0608d089fccd3": [
+    "Inloggningssidan släppte in dig, men servern nekade åtkomst (",
+    ["status"],
+    "). Ditt konto kanske inte har behörighet till den här miljön."
+  ],
   "b45e24bad24ffb38": [
     "Inloggningen släppte inte igenom T3 Code till ",
     ["host"],

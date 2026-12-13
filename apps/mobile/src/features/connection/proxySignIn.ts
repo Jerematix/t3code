@@ -22,6 +22,28 @@ export function proxySignInStep(
   return leftEnvironment ? "returned" : "load";
 }
 
+export type ProxySignInOutcome =
+  | { readonly _tag: "signed-in" }
+  | { readonly _tag: "refused"; readonly status: number }
+  | { readonly _tag: "failed" };
+
+/**
+ * What one replay of the proxy's return link achieved. A proxy that signs the user in but denies
+ * them the service (NetBird access groups, Cloudflare Access policies) answers 401/403; signing in
+ * again cannot fix that, and the identity provider would bounce straight back, so it must stop.
+ */
+export function proxySignInOutcome(input: {
+  /** The final status of the replayed return link, or null when it did not answer. */
+  readonly replayStatus: number | null;
+  readonly answersAsEnvironment: boolean;
+}): ProxySignInOutcome {
+  if (input.answersAsEnvironment) return { _tag: "signed-in" };
+  if (input.replayStatus === 401 || input.replayStatus === 403) {
+    return { _tag: "refused", status: input.replayStatus };
+  }
+  return { _tag: "failed" };
+}
+
 /** The address a failed connection attempt asks to sign in at, if a sign-in proxy refused it. */
 export function proxySignInUrl(error: unknown): string | null {
   return typeof error === "object" &&

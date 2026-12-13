@@ -11256,6 +11256,11 @@
     " pour en ajouter un."
   ],
   "e3149348ae6d1a75": "Annuler la connexion",
+  "73e0608d089fccd3": [
+    "La page de connexion t'a laissé entrer, mais le serveur a refusé l'accès (",
+    ["status"],
+    "). Ton compte n'est peut-être pas autorisé pour cet environnement."
+  ],
   "b45e24bad24ffb38": ["La connexion n'a pas laissé T3 Code accéder à ", ["host"], ". Réessaie."],
   "7c98b6c7c559c5d1": [
     ["host"],

@@ -11206,6 +11206,11 @@
     " para añadir uno."
   ],
   "e3149348ae6d1a75": "Cancelar inicio de sesión",
+  "73e0608d089fccd3": [
+    "La página de inicio de sesión te dejó entrar, pero el servidor rechazó el acceso (",
+    ["status"],
+    "). Puede que tu cuenta no tenga permiso para este entorno."
+  ],
   "b45e24bad24ffb38": [
     "El inicio de sesión no dejó pasar a T3 Code hasta ",
     ["host"],

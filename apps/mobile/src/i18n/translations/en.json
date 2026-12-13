@@ -11009,6 +11009,11 @@
     " to add one."
   ],
   "e3149348ae6d1a75": "Cancel sign-in",
+  "73e0608d089fccd3": [
+    "The sign-in page let you in, but the server refused access (",
+    ["status"],
+    "). Your account may not be allowed for this environment."
+  ],
   "b45e24bad24ffb38": ["Signing in did not let T3 Code through to ", ["host"], ". Try again."],
   "7c98b6c7c559c5d1": [["host"], " is behind a sign-in page. Sign in to connect."],
   "b745d481a18e6108": "Off",
