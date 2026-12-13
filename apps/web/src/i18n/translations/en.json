@@ -3049,6 +3049,10 @@
     ["timeoutMs"],
     "ms."
   ],
+  "c6ae5143ed6b580c": [
+    ["url"],
+    " shows a sign-in page instead of T3 Code. Sign in to reach the environment."
+  ],
   "62111f83eab9de94": [
     "Remote environment endpoint returned an invalid response from ",
     ["url"],
@@ -22823,6 +22827,7 @@
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
   "2c0262f6931c8c4d": ["T3 Code on ", ["host"], " did not receive this device's sign-in"],
+  "81ec80593369f7af": ["A sign-in page in front of ", ["host"], " blocks the connection"],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
   "133b5b6c6db541b9": ["T3 Code on ", ["host"], " rejected this device's sign-in proof"],
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
@@ -22859,6 +22864,7 @@
     ["host"],
     "."
   ],
+  "c11f7fc6766672e6": ["Sign in on the page in front of ", ["host"], ", then retry."],
   "2e7dc4607c528a79": "Retry. If it keeps failing, sign out of T3 Connect and sign in again.",
   "f6b8265f592c9ff9": [
     "Retry. If it keeps failing, check any proxy between this device and ",

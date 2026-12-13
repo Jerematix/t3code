@@ -8346,6 +8346,10 @@
     ["timeoutMs"],
     " ms."
   ],
+  "c6ae5143ed6b580c": [
+    ["url"],
+    " pokazuje stronę logowania zamiast T3 Code. Zaloguj się, aby dotrzeć do środowiska."
+  ],
   "62111f83eab9de94": [
     "Zdalny punkt końcowy środowiska zwrócił nieprawidłową odpowiedź z ",
     ["url"],
@@ -14862,6 +14866,7 @@
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
   "2c0262f6931c8c4d": ["T3 Code na ", ["host"], " nie otrzymał logowania tego urządzenia"],
+  "81ec80593369f7af": ["Strona logowania przed ", ["host"], " blokuje połączenie"],
   "96b19540d3b0d48b": "T3 Connect odrzuciło dowód logowania tego urządzenia",
   "133b5b6c6db541b9": ["T3 Code na ", ["host"], " odrzucił dowód logowania tego urządzenia"],
   "99764ff16fb386f2": ["To urządzenie nie ma uprawnień do dostępu do ", ["host"]],
@@ -14898,6 +14903,7 @@
     ["host"],
     "."
   ],
+  "c11f7fc6766672e6": ["Zaloguj się na stronie przed ", ["host"], ", a potem spróbuj ponownie."],
   "2e7dc4607c528a79": "Spróbuj ponownie. Jeśli błąd nadal występuje, wyloguj się z T3 Connect i zaloguj się ponownie.",
   "f6b8265f592c9ff9": [
     "Spróbuj ponownie. Jeśli błąd nadal występuje, sprawdź ewentualne proxy między tym urządzeniem a ",

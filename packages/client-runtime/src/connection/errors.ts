@@ -43,7 +43,8 @@ export function isHostCredentialRefusal(error: ConnectionAttemptError): boolean 
     error._tag === "ConnectionBlockedError" &&
     error.hop === "server" &&
     (error.reason === "authentication" || error.reason === "permission") &&
-    error.failureCause !== "clock_skew"
+    error.failureCause !== "clock_skew" &&
+    error.failureCause !== "sign_in_required"
   );
 }
 
@@ -365,6 +366,15 @@ export function mapRemoteEnvironmentError(
         traceId: error.traceId,
         hop: "server",
         via,
+      });
+    case "RemoteEnvironmentSignInRequiredError":
+      return new ConnectionBlockedError({
+        reason: "authentication",
+        ...detailFromError(error),
+        hop: "server",
+        via,
+        failureCause: "sign_in_required",
+        signInUrl: error.signInUrl,
       });
     case "RemoteEnvironmentAuthInvalidJsonError":
     case "RemoteEnvironmentAuthUndeclaredStatusError":

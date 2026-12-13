@@ -95,6 +95,7 @@ export const ConnectionFailureCause = Schema.Literals([
   "tunnel_pending",
   "tunnel_not_enabled",
   "approval_pending",
+  "sign_in_required",
 ]);
 export type ConnectionFailureCause = typeof ConnectionFailureCause.Type;
 
@@ -108,6 +109,8 @@ const ConnectionFailureFields = {
   via: Schema.optionalKey(Schema.Literals(["relay", "direct"])),
   failureCause: Schema.optionalKey(ConnectionFailureCause),
   httpStatus: Schema.optionalKey(Schema.Number),
+  /** With `sign_in_required`: the address to sign in at in a browser. */
+  signInUrl: Schema.optionalKey(Schema.String),
 };
 
 export class ConnectionTransientError extends Schema.TaggedError<ConnectionTransientError>()(

@@ -3115,6 +3115,10 @@
     ["timeoutMs"],
     " ms."
   ],
+  "c6ae5143ed6b580c": [
+    ["url"],
+    " muestra una página de inicio de sesión en lugar de T3 Code. Inicia sesión para acceder al entorno."
+  ],
   "62111f83eab9de94": [
     "El endpoint del entorno remoto devolvió una respuesta no válida desde ",
     ["url"],
@@ -23121,6 +23125,11 @@
     ["host"],
     " no recibió el inicio de sesión de este dispositivo"
   ],
+  "81ec80593369f7af": [
+    "Una página de inicio de sesión delante de ",
+    ["host"],
+    " bloquea la conexión"
+  ],
   "96b19540d3b0d48b": "T3 Connect rechazó la prueba de inicio de sesión de este dispositivo",
   "133b5b6c6db541b9": [
     "T3 Code en ",
@@ -23160,6 +23169,11 @@
     " está eliminando la cabecera Authorization, o empareja este dispositivo de nuevo con un enlace de emparejamiento nuevo de ",
     ["host"],
     "."
+  ],
+  "c11f7fc6766672e6": [
+    "Inicia sesión en la página delante de ",
+    ["host"],
+    " y vuelve a intentarlo."
   ],
   "2e7dc4607c528a79": "Reintenta. Si sigue fallando, cierra sesión en T3 Connect y vuelve a iniciar sesión.",
   "f6b8265f592c9ff9": [
