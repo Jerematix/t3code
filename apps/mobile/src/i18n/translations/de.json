@@ -11415,6 +11415,11 @@
     ", um eine hinzuzufügen."
   ],
   "e3149348ae6d1a75": "Anmeldung abbrechen",
+  "73e0608d089fccd3": [
+    "Die Anmeldeseite hat dich angemeldet, aber der Server hat den Zugriff verweigert (",
+    ["status"],
+    "). Dein Konto ist für diese Umgebung möglicherweise nicht freigegeben."
+  ],
   "b45e24bad24ffb38": [
     "Die Anmeldung hat T3 Code nicht zu ",
     ["host"],

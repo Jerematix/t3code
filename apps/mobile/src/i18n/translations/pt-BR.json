@@ -11373,6 +11373,11 @@
     " para adicionar um."
   ],
   "e3149348ae6d1a75": "Cancelar login",
+  "73e0608d089fccd3": [
+    "A página de login deixou você entrar, mas o servidor recusou o acesso (",
+    ["status"],
+    "). Sua conta pode não ter permissão para este ambiente."
+  ],
   "b45e24bad24ffb38": [
     "O login não liberou o acesso do T3 Code a ",
     ["host"],
