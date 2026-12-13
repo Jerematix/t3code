@@ -29,6 +29,8 @@ export interface EnvironmentConnectionPresentation {
    * says where to approve it and shows the code, and is not a failure.
    */
   readonly awaitingApproval?: true;
+  /** Set when a proxy in front of the environment wants a browser sign-in at this address. */
+  readonly signInUrl?: string;
 }
 
 /**
@@ -48,11 +50,12 @@ export interface EnvironmentPresentation {
 
 function failureError(
   failure: SupervisorConnectionState["lastFailure"],
-): Pick<EnvironmentConnectionPresentation, "error" | "i18nError" | "traceId"> {
+): Pick<EnvironmentConnectionPresentation, "error" | "i18nError" | "traceId" | "signInUrl"> {
   return {
     error: failure?.message ?? null,
     ...(failure?.i18nMessage !== undefined ? { i18nError: failure.i18nMessage } : {}),
     traceId: failure?.traceId ?? null,
+    ...(failure?.signInUrl !== undefined ? { signInUrl: failure.signInUrl } : {}),
   };
 }
 

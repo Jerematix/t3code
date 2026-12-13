@@ -18,7 +18,7 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { FetchHttpClient, HttpClient, HttpClientError } from "effect/http";
+import { FetchHttpClient, HttpClient, HttpClientError, type HttpClientResponse } from "effect/http";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 
 const isEnvironmentHttpCommonError = Schema.is(EnvironmentHttpCommonError);
@@ -79,6 +79,60 @@ export class RemoteEnvironmentAuthTimeoutError extends Schema.TaggedError<Remote
 
 const isRemoteEnvironmentAuthTimeoutError = Schema.is(RemoteEnvironmentAuthTimeoutError);
 
+/** A proxy in front of the environment answered with its sign-in page instead of T3 Code. */
+export class RemoteEnvironmentSignInRequiredError extends Schema.TaggedError<RemoteEnvironmentSignInRequiredError>()(
+  "RemoteEnvironmentSignInRequiredError",
+  {
+    requestUrl: Schema.String,
+    /** The environment's origin, which a browser sign-in there unlocks. */
+    signInUrl: Schema.String,
+  },
+) {
+  override get message(): string {
+    return markedTextEnglish(this.i18nMessage);
+  }
+
+  get i18nMessage(): MarkedText {
+    return [
+      msg`${{ url: this.signInUrl }} shows a sign-in page instead of T3 Code. Sign in to reach the environment.`,
+    ];
+  }
+}
+
+const isHtml = (response: HttpClientResponse.HttpClientResponse) =>
+  (response.headers["content-type"] ?? "").toLowerCase().startsWith("text/html");
+
+/**
+ * Whether an authenticating reverse proxy (NetBird, Cloudflare Access, oauth2-proxy) answered
+ * instead of T3 Code: an HTML page after a redirect, or a 401/403 HTML page. T3 Code answers its
+ * API with JSON, so a JSON answer after an http to https redirect still counts as T3 Code.
+ */
+const isSignInPageResponse = (response: HttpClientResponse.HttpClientResponse): boolean => {
+  if (!isHtml(response)) return false;
+  if (response.status === 401 || response.status === 403) return true;
+  try {
+    const requested = new URL(response.request.url);
+    const answered = new URL(response.url);
+    return answered.origin !== requested.origin || answered.pathname !== requested.pathname;
+  } catch {
+    return false;
+  }
+};
+
+const rejectSignInPages = (httpClient: HttpClient.HttpClient): HttpClient.HttpClient =>
+  HttpClient.filterOrFail(
+    httpClient,
+    (response) => !isSignInPageResponse(response),
+    (response) =>
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.StatusCodeError({
+          request: response.request,
+          response,
+          description: "sign-in page",
+        }),
+      }),
+  );
+
 export type RemoteEnvironmentRequestError =
   | EnvironmentRequestInvalidError
   | EnvironmentAuthInvalidError
@@ -90,7 +144,8 @@ export type RemoteEnvironmentRequestError =
   | RemoteEnvironmentAuthFetchError
   | RemoteEnvironmentAuthInvalidJsonError
   | RemoteEnvironmentAuthUndeclaredStatusError
-  | RemoteEnvironmentAuthTimeoutError;
+  | RemoteEnvironmentAuthTimeoutError
+  | RemoteEnvironmentSignInRequiredError;
 
 export const layerRemoteHttpClient = (
   fetchFn: typeof globalThis.fetch,
@@ -119,7 +174,12 @@ const buildGroupClient = <Group extends EnvironmentHttpApiGroup>(
   httpClient: HttpClient.HttpClient,
   group: Group,
   baseUrl: string,
-) => HttpApiClient.group(EnvironmentHttpApi, { httpClient, group, baseUrl });
+) =>
+  HttpApiClient.group(EnvironmentHttpApi, {
+    httpClient: rejectSignInPages(httpClient),
+    group,
+    baseUrl,
+  });
 
 // Building either compiles a codec per endpoint, which on a phone costs more than the request.
 // Both are reused per origin: the API registers no client middleware, so the context a group
@@ -170,6 +230,18 @@ const failRemoteRequest = (
   }
   if (isEnvironmentHttpCommonError(cause)) {
     return Effect.fail(cause);
+  }
+  if (
+    HttpClientError.isHttpClientError(cause) &&
+    cause.response !== undefined &&
+    isSignInPageResponse(cause.response)
+  ) {
+    return Effect.fail(
+      new RemoteEnvironmentSignInRequiredError({
+        requestUrl,
+        signInUrl: new URL(requestUrl).origin,
+      }),
+    );
   }
   if (Schema.isSchemaError(cause)) {
     return Effect.fail(

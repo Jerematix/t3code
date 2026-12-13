@@ -120,6 +120,8 @@ function headline(
       return resolve(msg`This device's access to ${{ host }} was revoked`);
     case "missing_credential":
       return resolve(msg`T3 Code on ${{ host }} did not receive this device's sign-in`);
+    case "sign_in_required":
+      return resolve(msg`A sign-in page in front of ${{ host }} blocks the connection`);
     case "dpop_proof_rejected":
       return located.hop === "relay"
         ? resolve(msg("T3 Connect rejected this device's sign-in proof"))
@@ -245,6 +247,8 @@ function steps(
               msg`Check whether a reverse proxy in front of ${{ host }} is stripping the Authorization header, or pair this device again with a new pairing link from ${{ host }}.`,
             ),
       ];
+    case "sign_in_required":
+      return [resolve(msg`Sign in on the page in front of ${{ host }}, then retry.`)];
     case "dpop_proof_rejected":
       return [
         relayPath
@@ -360,6 +364,7 @@ function helpSection(
     case "session_expired":
     case "session_revoked":
     case "missing_credential":
+    case "sign_in_required":
     case "dpop_proof_rejected":
     case "not_linked":
     case "tunnel_not_enabled":
