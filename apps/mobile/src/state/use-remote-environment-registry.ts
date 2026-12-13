@@ -27,6 +27,8 @@ import {
 import { serverEnvironment } from "./server";
 import { relayEnvironmentDiscovery } from "./relay";
 import { connectPairingUrl as connectPairingUrlCommand } from "../connection/onboarding";
+import { proxySignInUrl } from "../features/connection/proxySignIn";
+import { requestProxySignIn } from "../features/connection/proxySignInRequest";
 
 const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration, string | Msg> = {
   registered: msg`It stays on your ${{ connect: "T3 Connect" }} account and keeps its host space. Deregister it under ${{ account: "T3 Account" }} → ${{ connect: "T3 Connect" }} to free it.`,
@@ -58,6 +60,7 @@ export interface PairingOutcome {
 export async function pairEnvironment(
   pairingUrl: string,
   expectedEnvironmentId?: EnvironmentId,
+  signInAttempts = 1,
 ): Promise<PairingOutcome> {
   const result = await runAtomCommand(
     appAtomRegistry,
@@ -70,6 +73,11 @@ export async function pairEnvironment(
     return { ok: true, error: null };
   }
   const error = Cause.squash(result.cause);
+  // The pairing code stays here; the sign-in page only ever sees the environment's address.
+  const signInUrl = proxySignInUrl(error);
+  if (signInAttempts > 0 && signInUrl !== null && (await requestProxySignIn(signInUrl))) {
+    return pairEnvironment(pairingUrl, expectedEnvironmentId, signInAttempts - 1);
+  }
   const message = errorDisplayMessage(error, m) ?? m(msg("Failed to pair with the environment."));
   if (
     error !== null &&

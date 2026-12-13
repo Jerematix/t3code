@@ -11255,6 +11255,12 @@
     },
     " pour en ajouter un."
   ],
+  "e3149348ae6d1a75": "Annuler la connexion",
+  "b45e24bad24ffb38": ["La connexion n'a pas laissé T3 Code accéder à ", ["host"], ". Réessaie."],
+  "7c98b6c7c559c5d1": [
+    ["host"],
+    " est derrière une page de connexion. Connecte-toi pour t'y connecter."
+  ],
   "b745d481a18e6108": "Désactivé",
   "c0c0088eed04bdaa": "Garder les requêtes de gestion de versions dans cet environnement.",
   "66767f7dc1521327": "Lire les PR",

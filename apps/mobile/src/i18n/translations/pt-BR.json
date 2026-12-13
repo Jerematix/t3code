@@ -11192,6 +11192,13 @@
     },
     " para adicionar um."
   ],
+  "e3149348ae6d1a75": "Cancelar login",
+  "b45e24bad24ffb38": [
+    "O login não liberou o acesso do T3 Code a ",
+    ["host"],
+    ". Tente novamente."
+  ],
+  "7c98b6c7c559c5d1": [["host"], " está atrás de uma página de login. Faça login para conectar."],
   "b745d481a18e6108": "Desativado",
   "c0c0088eed04bdaa": "Mantém as requisições de controle de versão neste ambiente.",
   "66767f7dc1521327": "Ler PRs",

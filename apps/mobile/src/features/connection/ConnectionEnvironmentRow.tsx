@@ -249,6 +249,17 @@ export function ConnectionEnvironmentRow(props: {
         ) : null}
       </View>
 
+      {enabled && presentation?.connection.signInUrl !== undefined ? (
+        <View className="px-4 pb-3.5">
+          <Button
+            label={gt`Sign in again`}
+            tone="primary"
+            fullWidth
+            onPress={() => props.onReconnect(props.environment.environmentId)}
+          />
+        </View>
+      ) : null}
+
       {/* Opens in place without a resize or fade: those animations held the details back for
           about half a second on slower Android phones. */}
       {props.expanded ? (
