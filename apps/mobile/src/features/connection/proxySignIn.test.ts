@@ -1,6 +1,13 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import { proxySignInOutcome, proxySignInStep } from "./proxySignIn";
+import {
+  createSilentSignInSession,
+  type ProxySignInOutcome,
+  proxySignInOutcome,
+  proxySignInStep,
+  silentSignInDue,
+  watchReturnLink,
+} from "./proxySignIn";
 
 describe("proxySignInStep", () => {
   it("returns only after the page left for the identity provider", () => {
@@ -30,5 +37,58 @@ describe("proxySignInStep", () => {
     expect(proxySignInOutcome({ replayStatus: null, answersAsEnvironment: true })._tag).toBe(
       "signed-in",
     );
+  });
+
+  it("replays the return link once, however often the identity provider bounces back", () => {
+    const replays: string[] = [];
+    const onNavigation = watchReturnLink("https://t3.example.com", (url) => replays.push(url));
+    expect(onNavigation({ url: "https://t3.example.com/" })).toBe(true);
+    expect(onNavigation({ url: "https://idp.example.com/auth" })).toBe(true);
+    expect(onNavigation({ url: "https://t3.example.com/?nb_session_code=a" })).toBe(false);
+    expect(onNavigation({ url: "https://idp.example.com/auth" })).toBe(true);
+    expect(onNavigation({ url: "https://t3.example.com/?nb_session_code=b" })).toBe(false);
+    expect(replays).toEqual(["https://t3.example.com/?nb_session_code=a"]);
+  });
+
+  it("allows one silent sign-in per environment every five minutes", () => {
+    expect(silentSignInDue(undefined, 0)).toBe(true);
+    expect(silentSignInDue(0, 4 * 60_000)).toBe(false);
+    expect(silentSignInDue(0, 5 * 60_000)).toBe(true);
+  });
+
+  it("gives up a silent sign-in that stops on a sign-in form or runs out of time", async () => {
+    using _timers = { [Symbol.dispose]: () => vi.useRealTimers() };
+    vi.useFakeTimers();
+    const outcomes: ProxySignInOutcome[] = [];
+    const replay = vi.fn(async () => ({ _tag: "signed-in" }) as const);
+    const start = () => {
+      const session = createSilentSignInSession({
+        signInUrl: "https://t3.example.com",
+        replay,
+        finish: (outcome) => outcomes.push(outcome),
+      });
+      session.start();
+      return session;
+    };
+
+    const form = start();
+    form.onNavigation({ url: "https://t3.example.com/" });
+    form.onNavigation({ url: "https://idp.example.com/login" });
+    form.onLoadEnd();
+    vi.advanceTimersByTime(3_000);
+    expect(outcomes).toEqual([{ _tag: "failed" }]);
+
+    const bounced = start();
+    bounced.onNavigation({ url: "https://idp.example.com/login" });
+    bounced.onLoadEnd();
+    bounced.onNavigation({ url: "https://t3.example.com/?nb_session_code=a" });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(outcomes).toEqual([{ _tag: "failed" }, { _tag: "signed-in" }]);
+    expect(replay).toHaveBeenCalledOnce();
+
+    start();
+    vi.advanceTimersByTime(10_000);
+    expect(outcomes.at(-1)).toEqual({ _tag: "failed" });
+    expect(outcomes).toHaveLength(3);
   });
 });
