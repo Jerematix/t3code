@@ -106,6 +106,26 @@ export class ConnectionDriver extends Context.Service<
   }
 >()("@t3tools/client-runtime/connection/driver/ConnectionDriver") {}
 
+/**
+ * A sign-in proxy in front of one route stays the way out when another route failed in a way
+ * that retries, such as a proxy in a network the host is not in answering 502: the failure the
+ * environment shows carries the address to sign in at, so the app can sign in there.
+ */
+function withSignInUrl(
+  error: ConnectionAttemptError,
+  signInUrl: string | undefined,
+): ConnectionAttemptError {
+  if (
+    signInUrl === undefined ||
+    error.signInUrl !== undefined ||
+    error._tag !== "ConnectionTransientError"
+  ) {
+    return error;
+  }
+  const { _tag: _transient, ...fields } = error;
+  return new ConnectionTransientError({ ...fields, signInUrl });
+}
+
 const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(function* <R>(
   entry: ConnectionCatalogEntry,
   checkRoute: (route: ConnectionRoute) => Effect.Effect<RouteCheck>,
@@ -122,6 +142,8 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
   let firstTransient: ConnectionAttemptError | undefined;
   let blocked: ConnectionAttemptError | undefined;
   let relayRefused: ConnectionAttemptError | undefined;
+  // The first route whose sign-in proxy wants a sign-in, whichever failure ends the attempt.
+  let signInUrl: string | undefined;
   const refusedRouteIds: Array<string> = [];
   const attemptedRouteIds: Array<string> = [];
   // Each route gets its own scope so a half-open session closes before the next try.
@@ -134,6 +156,9 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
       Effect.result,
     );
     if (result._tag === "Failure") {
+      if (result.failure.failureCause === "sign_in_required") {
+        signInUrl ??= result.failure.signInUrl;
+      }
       if (result.failure._tag === "ConnectionTransientError") {
         transient ??= result.failure;
         firstTransient ??= result.failure;
@@ -307,17 +332,18 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
     if (connected !== undefined) return connected;
   }
 
-  return yield* (
+  return yield* withSignInUrl(
     transient ??
-    blocked ??
-    firstTransient ??
-    relayRefused ??
-    new ConnectionTransientError({
-      reason: "endpoint-unavailable",
-      ...translatableDetail(
-        msg`${{ host: entry.target.label }} did not answer on any saved route.`,
-      ),
-    })
+      blocked ??
+      firstTransient ??
+      relayRefused ??
+      new ConnectionTransientError({
+        reason: "endpoint-unavailable",
+        ...translatableDetail(
+          msg`${{ host: entry.target.label }} did not answer on any saved route.`,
+        ),
+      }),
+    signInUrl,
   );
 });
 
