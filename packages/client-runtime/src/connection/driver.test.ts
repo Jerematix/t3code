@@ -65,6 +65,38 @@ describe("ConnectionDriver", () => {
     }),
   );
 
+  it.effect(
+    "offers the sign-in of one route while another route's proxy cannot reach the host",
+    () =>
+      Effect.gen(function* () {
+        // The host is on one of two mesh networks: that proxy wants a sign-in, the other answers 502.
+        const unreachable = new ConnectionTransientError({
+          reason: "endpoint-unavailable",
+          detail: "Bad gateway.",
+          hop: "server",
+          httpStatus: 502,
+        });
+        const signIn = new ConnectionBlockedError({
+          reason: "authentication",
+          detail: "Sign in first.",
+          hop: "server",
+          failureCause: "sign_in_required",
+          signInUrl: "https://home.example.test",
+        });
+        const error = yield* ConnectionDriver.connectOverRoutes(
+          ENTRY,
+          () => Effect.succeed<ConnectionDriver.RouteCheck>("answered"),
+          (route) => Effect.fail(route.target === ENTRY.target ? unreachable : signIn),
+        ).pipe(Effect.scoped, Effect.flip);
+
+        // Still the retrying failure, so the app keeps trying, now with a way to sign in.
+        expect(error._tag).toBe("ConnectionTransientError");
+        expect(error.detail).toBe("Bad gateway.");
+        expect(error.httpStatus).toBe(502);
+        expect(error.signInUrl).toBe("https://home.example.test");
+      }),
+  );
+
   it.effect("connects over a late-answering route without waiting for still-silent routes", () =>
     Effect.gen(function* () {
       const environment = { environmentId: EnvironmentId.make("environment-1"), label: "Host" };
